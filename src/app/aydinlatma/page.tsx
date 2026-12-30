@@ -422,7 +422,7 @@ export default function AydinlatmaPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                @eliscalistay
+                @elisulusalforum
               </a>
               <br />
               <strong>İletişim Sayfası:</strong>{" "}

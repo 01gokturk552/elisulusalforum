@@ -43,7 +43,7 @@ export default function IletisimPage() {
                 <div className="contact-info-row">
                   <span>Instagram</span>
                   <a href={site.settings.instagramUrl || "https://www.instagram.com/eliscalistay/"} target="_blank" rel="noreferrer">
-                    @eliscalistay ↗
+                    @elisulusalforum ↗
                   </a>
                 </div>
               </div>

@@ -343,7 +343,7 @@ export function SiteFooter() {
           <div className="footer-social">
             <a href={instagramUrl} target="_blank" rel="noreferrer" className="footer-social-link">
               {icons.instagram}
-              <span>@eliscalistay</span>
+              <span>@elisulusalforum</span>
             </a>
             <a href={`mailto:${contactEmail}`} className="footer-social-link">
               <span>{contactEmail}</span>
