@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Providers from "@/components/providers";
 import GlobalBackground from "@/components/global-background";
+import VennyPromoPopup from "@/components/venny-promo-popup";
 import "./globals.css";
 import "./site.css";
 import "./polish.css";
 import "./org-chart.css";
 import "./announcements.css";
+import "./venny-promo.css";
 
 export const metadata: Metadata = {
   title: { default: "ELİS ULUSAL FORUM 2027 | Europe", template: "%s | ELİS ULUSAL FORUM" },
@@ -27,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <Providers clerkEnabled={clerkEnabled}>
           <GlobalBackground />
+          <VennyPromoPopup />
           {children}
         </Providers>
       </body>
