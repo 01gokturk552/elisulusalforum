@@ -208,6 +208,7 @@ function formatDate(iso: string) {
 
 export async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
+    cache: "no-store",
     ...init,
     signal: init?.signal ?? AbortSignal.timeout(20000),
     headers: {

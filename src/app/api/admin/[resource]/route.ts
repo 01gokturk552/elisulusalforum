@@ -1,4 +1,5 @@
 import { metric, waitUntil } from "@vercel/functions";
+export const dynamic = "force-dynamic";
 import { parseAnnouncementCategories } from "@/lib/announcements";
 import {
   ensureApplicationControlsSchema,
@@ -186,7 +187,7 @@ export async function GET(request: Request, context: RouteContext) {
         includedServices: String(rows[0].included_services ?? ""),
         paymentMethods: String(rows[0].payment_methods ?? ""),
         refundPolicy: String(rows[0].refund_policy ?? ""),
-      });
+      }, { headers: { "Cache-Control": "no-store" } });
     }
 
     if (resource === "schedule") {
