@@ -331,7 +331,6 @@ export async function GET(request: Request, context: RouteContext) {
       if (section !== "team" && section !== "speaker") {
         return jsonError("Geçerli bölüm seçilmedi.", 400);
       }
-      await sql`UPDATE people SET title = REPLACE(title, 'IT (Bilgi Teknolojileri)', 'IT') WHERE title LIKE '%IT (Bilgi Teknolojileri)%'`.catch(() => {});
       const rows = await sql`SELECT id, section, name, title, image_url, bio, sort_order, visible FROM people WHERE section = ${section} ORDER BY sort_order ASC, created_at ASC`;
       return Response.json(
         rows.map((row) => ({

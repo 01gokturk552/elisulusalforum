@@ -5,7 +5,6 @@ import {
   applicationDepartments,
 } from "@/lib/content-types";
 import { parseCommissionPresidents } from "@/lib/commission-presidents";
-import { ensureCurrentCommissions } from "@/lib/commissions";
 import { parseAnnouncementCategories } from "@/lib/announcements";
 import {
   ensureApplicationControlsSchema,
@@ -293,9 +292,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       };
     }
     await sql`ALTER TABLE commissions ADD COLUMN IF NOT EXISTS presidents JSONB NOT NULL DEFAULT '[]'::jsonb`.catch(() => {});
-    await ensureCurrentCommissions(sql);
     await sql`ALTER TABLE announcements ADD COLUMN IF NOT EXISTS summary text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS categories jsonb NOT NULL DEFAULT '["genel"]'::jsonb, ADD COLUMN IF NOT EXISTS published_at timestamptz NOT NULL DEFAULT now()`.catch(() => {});
-    await sql`UPDATE people SET title = REPLACE(title, 'IT (Bilgi Teknolojileri)', 'IT') WHERE title LIKE '%IT (Bilgi Teknolojileri)%'`.catch(() => {});
     const [announcementRows, teamRows, speakerRows, sponsorRows, commissionRows] = await Promise.all([
       sql`SELECT id, title, summary, body, categories, published_at, author_label, created_at FROM announcements WHERE published = true ORDER BY COALESCE(published_at, created_at) DESC, created_at DESC LIMIT 50`,
       sql`SELECT id, name, title, image_url, bio FROM people WHERE section = 'team' AND visible = true ORDER BY sort_order, created_at`,
