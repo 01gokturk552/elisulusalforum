@@ -41,6 +41,16 @@ const safeImageUrl = z.string().max(450_000).refine(
     /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value),
 );
 
+const safePolicyUrl = z.union([
+  httpsUrl,
+  z
+    .string()
+    .trim()
+    .max(300)
+    .refine((value) => value.startsWith("/") && !value.startsWith("//")),
+  z.literal(""),
+]);
+
 export const settingsInputSchema = z.object({
   eventDate: z.string().trim().min(1).max(100),
   eventDurationDays: z.number().int().min(1).max(3),
@@ -49,7 +59,7 @@ export const settingsInputSchema = z.object({
   contactEmail: z.union([z.string().trim().email().max(254), z.literal("")]),
   applicationDeadline: z.string().max(40),
   applicationOpen: z.boolean(),
-  applicationPolicyUrl: z.union([httpsUrl, z.literal("")]),
+  applicationPolicyUrl: safePolicyUrl,
   applicationCapacity: z.number().int().positive().max(10000).nullable(),
   participantCapacity: z.number().int().positive().max(10000).nullable(),
   participationFee: z.string().trim().max(500),

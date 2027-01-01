@@ -1512,6 +1512,17 @@ export default function AdminPanel({
                     <label>Delege Ücreti (TL)<input name="delegateFee" type="number" defaultValue={settings.delegateFee} /></label>
                     <label>Delegasyon Ücreti (TL)<input name="delegationFee" type="number" defaultValue={settings.delegationFee} /></label>
                   </div>
+                  <label>
+                    Aydınlatma Metni URL (KVKK)
+                    <input
+                      name="applicationPolicyUrl"
+                      defaultValue={settings.applicationPolicyUrl || "/aydinlatma"}
+                      placeholder="/aydinlatma veya https://..."
+                    />
+                  </label>
+                  <p style={{ margin: "-6px 0 4px", fontSize: 12, color: "var(--muted)" }}>
+                    Başvuru gönderiminin açık olması için bu alan dolu olmalıdır. Site içi sayfa için <code>/aydinlatma</code> yazabilirsiniz.
+                  </p>
                   <label>Ücrete Dahil Hizmetler<textarea name="includedServices" defaultValue={settings.includedServices} rows={2} /></label>
                   <label>Ödeme Yöntemleri<textarea name="paymentMethods" defaultValue={settings.paymentMethods} rows={2} /></label>
                   <label>İade Politikası<textarea name="refundPolicy" defaultValue={settings.refundPolicy} rows={2} /></label>
