@@ -26,8 +26,9 @@ export async function POST(request: Request) {
     const parsed = applicationInputSchema.safeParse(body);
     if (!parsed.success) {
       outcome = "invalid";
+      const firstIssue = parsed.error.issues[0]?.message;
       return Response.json(
-        { error: "Lütfen form alanlarını ve onay kutusunu kontrol edin." },
+        { error: firstIssue ? `Lütfen kontrol edin: ${firstIssue}` : "Lütfen form alanlarını ve onay kutusunu kontrol edin." },
         { status: 400 },
       );
     }

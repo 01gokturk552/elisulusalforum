@@ -140,8 +140,12 @@ const delegationRosterSchema = z.array(z.object({
 export const applicationInputSchema = baseApplicationInputSchema.superRefine(
   (application, context) => {
     const department = applicationDepartments[application.department];
-    const allowedKeys = new Set([...department.fields.map((field) => field.key), ...(application.department === "DELEGASYON" ? ["participants"] : [])]);
     const isFormTeam = ["PR", "SAHA", "FINANS", "PRESS", "AKADEMI"].includes(application.department);
+    const allowedKeys = new Set([
+      ...department.fields.map((field) => field.key),
+      ...(isFormTeam ? ["phone", "grade"] : []),
+      ...(application.department === "DELEGASYON" ? ["participants"] : []),
+    ]);
     const minMotivationWords = application.department === "DELEGE" ? 100 : isFormTeam || application.department === "DELEGASYON" ? 50 : 0;
 
     if (isFormTeam || application.department === "DELEGE" || application.department === "DELEGASYON") {
