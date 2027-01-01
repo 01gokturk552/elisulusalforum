@@ -275,6 +275,7 @@ export default function AdminPanel({
   const [editingSponsor, setEditingSponsor] = useState<SponsorRecord | null>(null);
   const [expandedApplicationId, setExpandedApplicationId] = useState<string | null>(null);
   const [settingsSubtab, setSettingsSubtab] = useState<"general" | "members" | "modules">("general");
+  const [settingsVersion, setSettingsVersion] = useState(0);
   const [activeModule, setActiveModule] = useState<"pr" | "depot" | "mail-ik" | "mail-finans" | "qr">("pr");
   const [gossipFilter, setGossipFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [applicationDepartmentFilter, setApplicationDepartmentFilter] = useState<
@@ -340,6 +341,7 @@ export default function AdminPanel({
           requestJson<{ items?: GossipRecord[] }>("/api/admin/gossip").catch(() => ({ items: [] })),
         ]);
         setSettings(nextSettings);
+        setSettingsVersion((v) => v + 1);
         setAnnouncements(nextAnnouncements);
         setApplications(nextApplications);
         setTeam(nextTeam);
@@ -398,17 +400,29 @@ export default function AdminPanel({
       contactEmail: String(formData.get("contactEmail") ?? ""),
       applicationDeadline: String(formData.get("applicationDeadline") ?? ""),
       applicationOpen: formData.get("applicationOpen") === "on",
-      applicationPolicyUrl: String(formData.get("applicationPolicyUrl") ?? ""),
-      applicationCapacity: formData.get("applicationCapacity")
-        ? Number(formData.get("applicationCapacity"))
-        : null,
-      participantCapacity: formData.get("participantCapacity")
-        ? Number(formData.get("participantCapacity"))
-        : null,
+      applicationPolicyUrl:
+        formData.get("applicationPolicyUrl") !== null
+          ? String(formData.get("applicationPolicyUrl") ?? "").trim()
+          : settings.applicationPolicyUrl,
+      applicationCapacity:
+        formData.get("applicationCapacity") !== null
+          ? formData.get("applicationCapacity")
+            ? Number(formData.get("applicationCapacity"))
+            : null
+          : settings.applicationCapacity,
+      participantCapacity:
+        formData.get("participantCapacity") !== null
+          ? formData.get("participantCapacity")
+            ? Number(formData.get("participantCapacity"))
+            : null
+          : settings.participantCapacity,
       participationFee: settings.participationFee,
-      delegateFee: Number(formData.get("delegateFee") ?? 850),
-      delegationFee: Number(formData.get("delegationFee") ?? 800),
-      paymentDeadline: String(formData.get("paymentDeadline") ?? ""),
+      delegateFee: Number(formData.get("delegateFee") ?? settings.delegateFee),
+      delegationFee: Number(formData.get("delegationFee") ?? settings.delegationFee),
+      paymentDeadline:
+        formData.get("paymentDeadline") !== null
+          ? String(formData.get("paymentDeadline") ?? "")
+          : settings.paymentDeadline,
       includedServices: String(formData.get("includedServices") ?? ""),
       paymentMethods: String(formData.get("paymentMethods") ?? ""),
       refundPolicy: String(formData.get("refundPolicy") ?? ""),
@@ -1499,7 +1513,7 @@ export default function AdminPanel({
             {settingsSubtab === "general" && canManageContent && (
               <div className="admin-panel-box">
                 <h2>Etkinlik Bilgileri</h2>
-                <form onSubmit={saveSettings} className="admin-form">
+                <form key={`settings-form-${settingsVersion}`} onSubmit={saveSettings} className="admin-form">
                   <div className="form-grid-2">
                     <label>Etkinlik Tarihi<input name="eventDate" defaultValue={settings.eventDate} required /></label>
                     <label>Süre (Gün)<input name="eventDurationDays" type="number" min={1} max={3} defaultValue={settings.eventDurationDays} /></label>
