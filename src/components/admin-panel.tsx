@@ -26,6 +26,7 @@ import { gossipCategoryLabels, type GossipCategory } from "@/lib/gossip-moderati
 import { CommissionPresidentsEditor, TeamLeadersEditor } from "@/components/org-chart-admin";
 import AnnouncementsAdmin from "@/components/announcements-admin";
 import ApplicationControlsAdmin from "@/components/application-controls-admin";
+import ApplicationResponseViewer from "@/components/application-response-viewer";
 import { formatCommissionPresidentNames, parseCommissionPresidents, type CommissionPresident } from "@/lib/commission-presidents";
 
 type AnnouncementRecord = {
@@ -272,6 +273,7 @@ export default function AdminPanel({
   const [teamSubtab, setTeamSubtab] = useState<"team" | "leaders" | "speaker">("team");
   const [contentSubtab, setContentSubtab] = useState<"announcements" | "sponsors" | "legal">("announcements");
   const [editingSponsor, setEditingSponsor] = useState<SponsorRecord | null>(null);
+  const [expandedApplicationId, setExpandedApplicationId] = useState<string | null>(null);
   const [settingsSubtab, setSettingsSubtab] = useState<"general" | "members" | "modules">("general");
   const [activeModule, setActiveModule] = useState<"pr" | "depot" | "mail-ik" | "mail-finans" | "qr">("pr");
   const [gossipFilter, setGossipFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
@@ -904,20 +906,18 @@ export default function AdminPanel({
               ) : (
                 <div className="admin-list">
                   {filteredApplications.map((app) => (
-                    <div key={app.id} className="admin-record">
-                      <div className="admin-record-header">
-                        <div>
-                          <p className="admin-record-title">
-                            {app.fullName}{" "}
-                            <span className="tag" style={{ marginLeft: 6 }}>
-                              {app.department || "Genel"}
-                            </span>
-                          </p>
-                          <p className="admin-record-meta">
-                            {app.email} · {app.schoolOrWorkplace} · {formatDate(app.createdAt)}
-                          </p>
-                        </div>
-                        <div className="admin-record-actions">
+                    <ApplicationResponseViewer
+                      key={app.id}
+                      app={app}
+                      formattedDate={formatDate(app.createdAt)}
+                      isExpanded={expandedApplicationId === app.id}
+                      onToggleExpand={() =>
+                        setExpandedApplicationId((prev) =>
+                          prev === app.id ? null : app.id,
+                        )
+                      }
+                      actions={
+                        <>
                           <select
                             value={app.status}
                             disabled={saving}
@@ -950,51 +950,49 @@ export default function AdminPanel({
                               {certificateLinks[app.id] || app.certificateNumber ? "Sertifika ✓" : "Sertifika"}
                             </button>
                           )}
-                        </div>
-                      </div>
-
-                      {app.motivation && (
-                        <p style={{ fontSize: 13, color: "var(--muted)", margin: 0 }}>{app.motivation}</p>
-                      )}
-
-                      {app.department === "DELEGASYON" && app.departmentAnswers?.participants && (
-                        <DelegationRosterAnswers
-                          applicationId={app.id}
-                          value={app.departmentAnswers.participants}
-                        />
-                      )}
-
-                      {(app.department === "DELEGE" || app.department === "DELEGASYON") && (
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                          <span style={{ fontSize: 12, color: "var(--muted-light)" }}>Ödeme:</span>
-                          <select
-                            value={app.paymentStatus}
-                            onChange={(e) =>
-                              void updatePaymentStatus(
-                                app.id,
-                                e.target.value as ApplicationRecord["paymentStatus"],
-                                paymentReferences[app.id] ?? app.paymentReference,
-                              )
-                            }
-                            style={{ padding: "4px 8px", fontSize: 12, border: "1px solid var(--border-strong)", borderRadius: 4 }}
-                          >
-                            <option value="unpaid">Ödenmedi</option>
-                            <option value="pending">Onay Bekliyor</option>
-                            <option value="paid">Ödendi</option>
-                            <option value="refunded">İade Edildi</option>
-                            <option value="not_required">Gerekmiyor</option>
-                          </select>
-                          <input
-                            placeholder="Dekont / Ref"
-                            value={paymentReferences[app.id] ?? app.paymentReference}
-                            onChange={(e) =>
-                              setPaymentReferences((prev) => ({ ...prev, [app.id]: e.target.value }))
-                            }
-                            style={{ padding: "4px 8px", fontSize: 12, border: "1px solid var(--border-strong)", borderRadius: 4, width: 160 }}
+                        </>
+                      }
+                      rosterNode={
+                        app.department === "DELEGASYON" && app.departmentAnswers?.participants ? (
+                          <DelegationRosterAnswers
+                            applicationId={app.id}
+                            value={app.departmentAnswers.participants}
                           />
-                        </div>
-                      )}
-                    </div>
+                        ) : undefined
+                      }
+                      paymentNode={
+                        app.department === "DELEGE" || app.department === "DELEGASYON" ? (
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                            <span style={{ fontSize: 12, color: "var(--muted-light)" }}>Ödeme:</span>
+                            <select
+                              value={app.paymentStatus}
+                              onChange={(e) =>
+                                void updatePaymentStatus(
+                                  app.id,
+                                  e.target.value as ApplicationRecord["paymentStatus"],
+                                  paymentReferences[app.id] ?? app.paymentReference,
+                                )
+                              }
+                              style={{ padding: "4px 8px", fontSize: 12, border: "1px solid var(--border-strong)", borderRadius: 4 }}
+                            >
+                              <option value="unpaid">Ödenmedi</option>
+                              <option value="pending">Onay Bekliyor</option>
+                              <option value="paid">Ödendi</option>
+                              <option value="refunded">İade Edildi</option>
+                              <option value="not_required">Gerekmiyor</option>
+                            </select>
+                            <input
+                              placeholder="Dekont / Ref"
+                              value={paymentReferences[app.id] ?? app.paymentReference}
+                              onChange={(e) =>
+                                setPaymentReferences((prev) => ({ ...prev, [app.id]: e.target.value }))
+                              }
+                              style={{ padding: "4px 8px", fontSize: 12, border: "1px solid var(--border-strong)", borderRadius: 4, width: 160 }}
+                            />
+                          </div>
+                        ) : undefined
+                      }
+                    />
                   ))}
                 </div>
               )}
